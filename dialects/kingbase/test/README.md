@@ -1,4 +1,6 @@
-# Kingbase GORM V1 数据类型测试
+# GORM v1 KingbaseES 方言测试说明
+
+本文介绍测试目录下通用的文件与用例命名规范，并以数据类型测试为例，说明用例设计、验收标准和执行方法。测试环境配置及其他测试命令见[方言 README 第 7 节](../README_zh-CN.md#7-测试)。
 
 ## 文件与用例命名
 
@@ -17,6 +19,10 @@
 | `regression/official_callback_registration_hooks_test.go` | `TestOfficialCallbackRegistrationAndModelHooks` | 回调注册与顺序、替换、删除及模型 Hook |
 | `nonfunctional/batch_pagination_benchmark_test.go` | `BenchmarkKingbaseGORMCRUD` / `BenchmarkKingbaseRawSQLCRUD` | ORM 与原生 SQL 的 CRUD 基准 |
 
+## 数据类型测试
+
+### 用例与文件分工
+
 | 文件 | 职责 |
 | --- | --- |
 | `integration/mysql_data_type_crud_test.go` | MySQL 模式数据类型 CRUD 入口 |
@@ -32,7 +38,7 @@
 
 例如 `TestKingbaseMySQLMode_DataTypeCRUD/Explicit/Decimal`。每个类型单独报告结果，使用独立表，不依赖其他类型的执行结果。整数主键只用于定位记录，不把主键字段的读写计入被测类型的覆盖。
 
-## 每个类型的验收项
+### 每个类型的验收项
 
 1. 按实际 Go 字段及 GORM 标签检查方言声明与预期完全一致；使用 ORM 建表，查询并记录数据库实际目录类型。
 2. 使用 ORM Create 插入，检查影响 1 行；用全新模型按主键回读，比较类型值与主键。
@@ -46,7 +52,7 @@ DATE/DATETIME 及 Oracle 不带时区的 TIMESTAMP 按年月日、时分秒和�
 
 本轮不覆盖 MySQL BIT(8)。该用例的零值服务端载荷与客户端编码仍不一致，未完成真实库 CRUD 验证，已按测试范围调整移除；不得计为通过项。其余数据类型用例继续执行。
 
-## 覆盖矩阵
+### 覆盖矩阵
 
 | 模式 | 默认映射用例 | 显式类型用例 | CRUD 独立用例合计 |
 | --- | ---: | ---: | ---: |
@@ -56,7 +62,7 @@ DATE/DATETIME 及 Oracle 不带时区的 TIMESTAMP 按年月日、时分秒和�
 
 以上为用例设计数量，不是通过数量。
 
-### 默认映射
+#### 默认映射
 
 这些用例不写 `type:`；`StringSize`、`LongString`、`BytesSize`、`LongBytes` 仅通过 `size:` 验证默认映射的长度分支。
 
@@ -91,7 +97,7 @@ DATE/DATETIME 及 Oracle 不带时区的 TIMESTAMP 按年月日、时分秒和�
 
 MySQL 的默认 JSON/UUID 载体映射为二进制列，不能把它们写成“默认映射到原生 JSON/UUID”。DECIMAL、CHAR、CLOB 等没有独立 Go 默认映射的 SQL 类型，以相应 Go 载体默认映射和显式 SQL 类型两组用例分别验证，不伪造默认映射。
 
-### 显式指定类型
+#### 显式指定类型
 
 | 类型族 | MySQL | Oracle |
 | --- | --- | --- |
@@ -104,7 +110,7 @@ MySQL 的默认 JSON/UUID 载体映射为二进制列，不能把它们写成“
 | 日期时间 | date、time、datetime、timestamp、year | date、timestamp、timestamp(6) with time zone、datetime 别名 |
 | 其他及可空载体 | enum、sql.NullString + text | sql.NullString + varchar2(64) |
 
-## 执行
+### 执行方法
 
 在 GORM 仓库根目录执行以下命令。按[配置测试依赖](../README_zh-CN.md#71-配置测试依赖)指定 `gokb` 驱动路径，并执行 `go mod tidy` 更新根目录的 `go.mod` 和 `go.sum`。
 
